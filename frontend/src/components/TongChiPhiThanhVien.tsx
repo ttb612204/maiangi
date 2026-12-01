@@ -118,6 +118,9 @@ export const TongChiPhiThanhVien: React.FC<TongChiPhiThanhVienProps> = React.mem
       // Sắp xếp ngày mới nhất lên trước
       danhSachBuaAn.sort((a, b) => new Date(b.ngayAn).getTime() - new Date(a.ngayAn).getTime());
 
+      const soBuaToi = danhSachBuaAn.filter((b) => b.loai !== 'chi_phi_khac').length;
+      const soChiPhiKhac = danhSachBuaAn.filter((b) => b.loai === 'chi_phi_khac').length;
+
       return {
         id: tv.id,
         ten: tv.ten,
@@ -125,10 +128,19 @@ export const TongChiPhiThanhVien: React.FC<TongChiPhiThanhVienProps> = React.mem
         tongTienRieng,
         tongTienChung,
         soBuaAn: danhSachBuaAn.length,
+        soBuaToi,
+        soChiPhiKhac,
         danhSachBuaAn,
       };
     });
   }, [thanhViens, buaTois]);
+
+  const formatSoBuaKhoan = (soBuaToi: number, soChiPhiKhac: number) => {
+    if (soChiPhiKhac > 0) {
+      return `${soBuaToi} bữa + ${soChiPhiKhac} khoản`;
+    }
+    return `${soBuaToi} bữa`;
+  };
 
   // Thành viên đang được chọn xem chi tiết
   const selectedMemberData = useMemo(() => {
@@ -199,7 +211,7 @@ export const TongChiPhiThanhVien: React.FC<TongChiPhiThanhVienProps> = React.mem
                             {item.ten}
                           </span>
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700/60">
-                            {item.soBuaAn} bữa
+                            {formatSoBuaKhoan(item.soBuaToi, item.soChiPhiKhac)}
                           </span>
                         </div>
                         <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-1">
@@ -271,9 +283,9 @@ export const TongChiPhiThanhVien: React.FC<TongChiPhiThanhVienProps> = React.mem
                 <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
                   Số bữa / khoản
                 </span>
-                <span className="text-base md:text-lg font-extrabold text-white font-mono flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-indigo-400" />
-                  {selectedMemberData.soBuaAn} bữa
+                <span className="text-sm md:text-base font-extrabold text-white font-mono flex items-center gap-1.5">
+                  <Calendar className="w-4 h-4 text-indigo-400 shrink-0" />
+                  <span>{formatSoBuaKhoan(selectedMemberData.soBuaToi, selectedMemberData.soChiPhiKhac)}</span>
                 </span>
               </div>
 
@@ -385,7 +397,7 @@ export const TongChiPhiThanhVien: React.FC<TongChiPhiThanhVienProps> = React.mem
                     <tfoot>
                       <tr className="bg-slate-950/80 font-bold border-t border-slate-700 text-slate-200">
                         <td colSpan={2} className="py-3 px-3.5 text-right text-xs uppercase tracking-wider text-slate-400">
-                          Tổng cộng ({selectedMemberData.soBuaAn} bữa):
+                          Tổng cộng ({formatSoBuaKhoan(selectedMemberData.soBuaToi, selectedMemberData.soChiPhiKhac)}):
                         </td>
                         <td className="py-3 px-3.5 text-right font-mono text-sky-400 whitespace-nowrap">
                           {formatVND(selectedMemberData.tongTienRieng)}
